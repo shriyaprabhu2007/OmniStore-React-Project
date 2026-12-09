@@ -1,0 +1,165 @@
+
+.site-header {
+    min-height: 82px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    background: #fbfaf7;
+    border-bottom: 1px solid #e8e6df;
+    box-shadow: 0 3px 15px rgba(37, 43, 37, 0.035);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #29372e;
+    text-decoration: none;
+    transition: transform 0.25s ease;
+}
+
+.brand:hover {
+    transform: scale(1.04);
+}
+
+.brand-symbol {
+    font-family: "Playfair Display", serif;
+    font-size: 36px;
+    line-height: 1;
+    color: #9b8666;
+}
+
+.brand-word {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.brand-word span {
+    font-weight: 400;
+    color: #8c8d82;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.main-nav a {
+    position: relative;
+    color: #62665d;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    transition: color 0.25s ease;
+}
+
+.main-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -7px;
+    width: 0;
+    height: 1px;
+    background: #9b8666;
+    transition: width 0.25s ease;
+}
+
+.main-nav a:hover {
+    color: #344d3e;
+}
+
+.main-nav a:hover::after {
+    width: 100%;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-note {
+    color: #9a9a90;
+    font-family: "Playfair Display", serif;
+    font-size: 11px;
+    font-style: italic;
+}
+
+.cart-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid #e8e6df;
+    border-radius: 3px;
+    background: transparent;
+    color: #344d3e;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.cart-button:hover {
+    background: #344d3e;
+    color: white;
+}
+
+.cart-button svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.cart-button b {
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e8e9df;
+    color: #344d3e;
+    font-size: 9px;
+}
+
+@media (max-width: 760px) {
+    .site-header {
+        min-height: 70px;
+        padding: 14px 5%;
+        flex-wrap: wrap;
+    }
+
+    .main-nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 22px;
+        padding: 8px 0 3px;
+    }
+
+    .header-note {
+        display: none;
+    }
+}
+
+@media (max-width: 390px) {
+    .main-nav {
+        gap: 14px;
+    }
+
+    .main-nav a {
+        font-size: 9px;
+    }
+}
