@@ -1,11 +1,2 @@
 .product-card{min-width:0}.product-image-wrap{position:relative;overflow:hidden;aspect-ratio:4/4.8;background:#eeece5}.product-image{display:block;width:100%;height:100%;object-fit:cover;transition:transform .55s cubic-bezier(.2,.7,.2,1)}.product-card:hover .product-image{transform:scale(1.055)}.sale-badge{position:absolute;top:13px;left:13px;padding:7px 9px;background:#f8f6ef;color:#596b57;font-size:7px;font-weight:800;letter-spacing:1px}.save-button{position:absolute;top:10px;right:11px;width:31px;height:31px;border:0;border-radius:50%;background:#fbfaf7e8;color:#485548;font-size:18px;line-height:1;cursor:pointer}.save-button.saved{color:#a85d50}.quick-add{position:absolute;right:11px;bottom:11px;left:11px;display:flex;justify-content:center;align-items:center;gap:7px;padding:12px;border:0;background:#344d3e;color:#fff;font-size:9px;font-weight:700;letter-spacing:.3px;cursor:pointer;opacity:0;transform:translateY(8px);transition:all .25s}.quick-add span{font-size:15px}.product-card:hover .quick-add,.quick-add:focus-visible{opacity:1;transform:translateY(0)}.quick-add:hover{background:#24392d}.product-info{padding:13px 1px 0}.product-category{margin:0 0 7px;color:#96978d;font-size:8px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}.product-bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}.product-bottom h3{margin:0;color:#343b33;font-family:"Playfair Display",serif;font-size:15px;font-weight:500;line-height:1.35}.product-price{margin:2px 0 0;color:#344d3e;font-size:11px;font-weight:700;white-space:nowrap}@media(hover:none){.quick-add{opacity:1;transform:none}}@media(max-width:480px){.product-bottom{flex-direction:column;gap:5px}.product-bottom h3{font-size:14px}}
-
-.product-card {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    cursor: pointer;
-}
-
-.product-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
-}
+.quick-add:focus-visible,.save-button:focus-visible{outline:2px solid #b18e66;outline-offset:3px}

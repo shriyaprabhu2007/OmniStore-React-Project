@@ -1,22 +1,28 @@
 import React, { useMemo, useState } from "react";
 import Header from "./components/Header.jsx";
 import ProductGrid from "./components/ProductGrid.jsx";
+import CartPanel from "./components/CartPanel.jsx";
 import Footer from "./components/Footer.jsx";
 import { products } from "./data/products.js";
 
 const categories = ["All", "Accessories", "Home & Living", "Electronics", "Footwear", "Lifestyle"];
 
 function App() {
-  const [cartCount, setCartCount] = useState(0);
+  // Each cart item has: { id, title, price, qty, image }
+  const [cart, setCart] = useState([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOrder, setSortOrder] = useState("featured");
   const [notice, setNotice] = useState("");
 
+  const cartCount = cart.reduce((total, item) => total + item.qty, 0);
+  const cartTotal = cart.reduce((total, item) => total + item.price * item.qty, 0);
+
   const visibleProducts = useMemo(() => {
     let result = products.filter((product) => {
       const matchesCategory = activeCategory === "All" || product.category === activeCategory;
-      const matchesSearch = `${product.title} ${product.category}`.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = product.title.toLowerCase().includes(searchTerm.toLowerCase());
       return matchesCategory && matchesSearch;
     });
 
@@ -26,17 +32,89 @@ function App() {
     return result;
   }, [activeCategory, searchTerm, sortOrder]);
 
-  function handleAddToCart(product) {
-    setCartCount((count) => count + 1);
-    setNotice(`${product.title} added to your bag`);
+  function showNotice(message) {
+    setNotice(message);
     window.clearTimeout(window.__omniNoticeTimer);
     window.__omniNoticeTimer = window.setTimeout(() => setNotice(""), 2400);
   }
 
+  function handleAddToCart(product) {
+    setCart((currentCart) => {
+      const existingItem = currentCart.find((item) => item.id === product.id);
+
+      if (existingItem) {
+        return currentCart.map((item) =>
+          item.id === product.id ? { ...item, qty: item.qty + 1 } : item
+        );
+      }
+
+      return [
+        ...currentCart,
+        {
+          id: product.id,
+          title: product.title,
+          price: product.price,
+          image: product.image,
+          qty: 1
+        }
+      ];
+    });
+    showNotice(`${product.title} added to your bag`);
+  }
+
+  function handleIncrease(id) {
+    setCart((currentCart) =>
+      currentCart.map((item) =>
+        item.id === id ? { ...item, qty: item.qty + 1 } : item
+      )
+    );
+  }
+
+  function handleDecrease(id) {
+    setCart((currentCart) =>
+      currentCart
+        .map((item) =>
+          item.id === id ? { ...item, qty: item.qty - 1 } : item
+        )
+        .filter((item) => item.qty > 0)
+    );
+  }
+
+  function handleRemove(id) {
+    setCart((currentCart) => currentCart.filter((item) => item.id !== id));
+  }
+
+  const formatPrice = (price) =>
+    price.toLocaleString("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0
+    });
+
   return (
     <div className="app-shell">
-      <div className="announcement-bar">COMPLIMENTARY SHIPPING ON ORDERS OVER ₹2,499 <span>•</span> MADE FOR EVERYDAY LIVING</div>
-      <Header cartCount={cartCount} />
+      <div className="announcement-bar">
+        COMPLIMENTARY SHIPPING ON ORDERS OVER ₹2,499 <span>•</span> MADE FOR EVERYDAY LIVING
+      </div>
+
+      <Header
+        cartCount={cartCount}
+        onCartClick={() => setIsCartOpen((open) => !open)}
+        isCartOpen={isCartOpen}
+      />
+
+      {isCartOpen && (
+        <CartPanel
+          cart={cart}
+          cartTotal={cartTotal}
+          onIncrease={handleIncrease}
+          onDecrease={handleDecrease}
+          onRemove={handleRemove}
+          formatPrice={formatPrice}
+          onClose={() => setIsCartOpen(false)}
+        />
+      )}
+
       <main>
         <section className="hero">
           <div className="hero-copy">
@@ -71,7 +149,12 @@ function App() {
             <div className="shop-tools">
               <label className="search-box">
                 <span aria-hidden="true">⌕</span>
-                <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search the collection" aria-label="Search products" />
+                <input
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  placeholder="Search the collection"
+                  aria-label="Search products"
+                />
               </label>
               <select className="sort-select" value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort products">
                 <option value="featured">Featured</option>
@@ -84,15 +167,28 @@ function App() {
 
           <div className="category-row" aria-label="Filter products by category">
             {categories.map((category) => (
-              <button key={category} type="button" className={`category-chip ${activeCategory === category ? "active" : ""}`} onClick={() => setActiveCategory(category)}>
+              <button
+                key={category}
+                type="button"
+                className={`category-chip ${activeCategory === category ? "active" : ""}`}
+                onClick={() => setActiveCategory(category)}
+              >
                 {category}
               </button>
             ))}
             <span className="result-count">{visibleProducts.length} pieces</span>
           </div>
 
-          <ProductGrid products={visibleProducts} onAddToCart={handleAddToCart} />
-          {visibleProducts.length === 0 && <div className="empty-state"><span>⌕</span><h3>No pieces found</h3><p>Try another search or choose a different category.</p><button onClick={() => { setSearchTerm(""); setActiveCategory("All"); }}>Clear filters</button></div>}
+          {visibleProducts.length > 0 ? (
+            <ProductGrid products={visibleProducts} onAddToCart={handleAddToCart} />
+          ) : (
+            <div className="empty-state">
+              <span>⌕</span>
+              <h3>No products found</h3>
+              <p>Try another search or choose a different category.</p>
+              <button onClick={() => { setSearchTerm(""); setActiveCategory("All"); }}>Clear filters</button>
+            </div>
+          )}
         </section>
 
         <section className="editorial-banner">
@@ -100,6 +196,7 @@ function App() {
           <div className="editorial-copy"><p className="eyebrow">A SLOWER KIND OF SHOPPING</p><h2>Less, but<br /><em>so much better.</em></h2><p>We believe the best things aren't always more things. They're the pieces you reach for, live with, and love for a long time.</p><a href="#shop" className="text-link">Shop the edit <span>↗</span></a></div>
         </section>
       </main>
+
       <Footer />
       {notice && <div className="toast" role="status"><span>✓</span>{notice}</div>}
     </div>
